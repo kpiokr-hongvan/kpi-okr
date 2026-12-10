@@ -1172,7 +1172,7 @@ function mine(v){
       <div class="mhead"><h3 class="h3" id="it-h">${ed?`Sửa ${c.title}`:addTitle}${!ed&&S.itemWas?'<span class="chip c-cho" style="margin-left:6px">Mở lại bản nháp</span>':''}</h3><button class="btn ghost sm" type="button" data-act="item-close" aria-label="Đóng">✕</button></div>
       ${ed?'':(()=>{const opts=periods.filter(x=>isOpen(x.id)&&!(v==='kpi'&&regLocked(x.id))),sel=fd?.period||(v==='ps'?p:'');
         return `<div class="field"><label for="it-period">${v==='ps'?'Phát sinh trong tháng':'Đăng ký cho tháng'}</label><select id="it-period" required><option value="" ${sel?'':'selected'} disabled>— Chọn tháng, năm —</option>${opts.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${pLabel(x.id)}${x.id===curP()?' (tháng này)':x.id===addMonth(curP(),1)?' (tháng sau)':''}</option>`).join('')}</select></div>`;})()}
-      ${(()=>{const vts=vtList(c.type),sel=vtSaved(c.type,vts);if(vts.length<2)return '';
+      ${(()=>{const vts=vtAll(c.type),sel=vtSaved(c.type,vts);if(vts.length<2)return '';
         return `<div class="field"><label for="it-vt">Vị trí việc làm <span class="sub" style="font-weight:400">(lọc gợi ý đầu việc mẫu)</span></label><select id="it-vt" data-type="${c.type}"><option value="">— Tất cả vị trí —</option>${vts.map(g=>`<option value="${esc(g)}" ${g===sel?'selected':''}>${esc(vtLabel(g))}</option>`).join('')}</select></div>`;})()}
       <div class="field sugwrap"><label for="it-text">Nội dung</label><input type="text" id="it-text" data-sug="${c.type}" autocomplete="off" required placeholder="Gõ nội dung, hoặc gõ vài chữ để chọn đầu việc mẫu" value="${fd?esc(fd.text||''):''}"><div class="sugbox" id="sug-it-text" hidden></div></div>
       <div class="field"><label for="it-ct">Chỉ tiêu / kết quả phải đạt</label><input type="text" id="it-ct" placeholder="Ví dụ: 05 hồ sơ, xong trước 25/10" value="${fd?esc(fd.chiTieu||''):''}"></div>
@@ -1851,7 +1851,7 @@ function libView(){
   const q=norm((S.libQ||'').trim()),ft=S.libT||'*',fg=gOpts.includes(S.libG)?S.libG:'*';
   const list=library.filter(t=>(ft==='*'||t.type===ft)&&(fo==='*'||libTo(t)===fo)&&(fg==='*'||t.group===fg)&&(!q||norm(t.text+' '+t.group).includes(q)))
     .sort((a,b)=>a.group.localeCompare(b.group,'vi')||a.type.localeCompare(b.type));
-  return `<div class="head"><h2>Thư viện đầu việc</h2><p>Đầu việc mẫu theo tổ và vị trí việc làm (Phụ lục 2 cho KPI, Phụ lục 3 cho OKR). Khi tự đăng ký, cán bộ chỉ thấy gợi ý của tổ mình (theo ô Tổ ở trang Tài khoản) và mục Chung. Tên nhóm viết dạng "Tên tổ · vị trí việc làm".</p></div>
+  return `<div class="head"><h2>Thư viện đầu việc</h2><p>Đầu việc mẫu theo tổ và vị trí việc làm (Phụ lục 2 cho KPI, Phụ lục 3 cho OKR). Khi tự đăng ký, cán bộ chọn vị trí việc làm (của tổ nào cũng được, vị trí của tổ mình xếp lên đầu) rồi chọn đầu việc của vị trí đó. Tên nhóm viết dạng "Tên tổ · vị trí việc làm".</p></div>
     <form class="panel pad row" id="f-lib">
       <div class="field" style="flex:0 1 140px"><label for="lb-type">Loại</label><select id="lb-type"><option>KPI</option><option>OKR</option></select></div>
       <div class="field" style="flex:1 1 200px"><label for="lb-group">Vị trí việc làm / nhóm</label><input type="text" id="lb-group" list="lb-groups" required placeholder="vd: Cán bộ địa bàn"><datalist id="lb-groups">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
@@ -2672,17 +2672,20 @@ document.addEventListener('change',e=>{
 function vtList(type){const mine=toKey(me().toCT||me().to);
   const gs=[...new Set(library.filter(t=>t.type===type&&(!mine||libTo(t)===mine||libTo(t)==='Chung')).map(t=>t.group))];
   return gs.sort((a,b)=>(libTo({group:a})==='Chung')-(libTo({group:b})==='Chung')||a.localeCompare(b,'vi'));}
+// Hồng Vân 10/12/2026: ô "Vị trí việc làm" xổ ra MỌI vị trí trong thư viện (không giới hạn theo tổ), vị trí của tổ mình lên đầu, rồi Chung, rồi tổ khác.
+function vtAll(type){const mine=toKey(me().toCT||me().to),rank=g=>{const t=libTo({group:g});return t===mine?0:t==='Chung'?1:2;};
+  return [...new Set(library.filter(t=>t.type===type).map(t=>t.group))].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'vi'));}
 function vtLabel(g){const mine=toKey(me().toCT||me().to),p=String(g).split(' · ');
   if(p[0]==='Chung')return p.length>1?p.slice(1).join(' · ')+' (chung)':'Chung (mọi tổ)';
   return mine&&p[0]===mine&&p.length>1?p.slice(1).join(' · '):g;}
 const vtKey=type=>'kpi_vt_'+(me()?.id||'')+'_'+type;
 function vtSaved(type,vts){let v='';try{v=localStorage.getItem(vtKey(type))||'';}catch(_){}return vts.includes(v)?v:'';}
 function showSug(inp){const box=document.getElementById('sug-'+inp.id);if(!box)return;const q=norm(inp.value.trim());
-  const mine=inp.id==='it-text'?toKey(me().toCT||me().to):'';
+  // Gợi ý theo vị trí việc làm đã chọn (không lọc theo tổ); chưa chọn vị trí thì tìm trong cả thư viện
   const vt=inp.id==='it-text'?($('#it-vt')?.value||''):'';
-  const list=library.filter(t=>t.type===inp.dataset.sug&&(vt?t.group===vt:(!mine||libTo(t)===mine||libTo(t)==='Chung'))&&(!q||norm(t.text+' '+t.group).includes(q))&&norm(t.text)!==q).slice(0,vt?80:8);
+  const list=library.filter(t=>t.type===inp.dataset.sug&&(!vt||t.group===vt)&&(!q||norm(t.text+' '+t.group).includes(q))&&norm(t.text)!==q).slice(0,vt?80:8);
   if(!list.length){box.hidden=true;return;}
-  box.innerHTML='<div class="sughd">'+(vt?'Đầu việc mẫu · '+esc(vtLabel(vt)):mine?'Đầu việc mẫu của tổ '+esc(mine):'Đầu việc mẫu trong thư viện')+'</div>'+list.map(t=>`<button type="button" class="sugit" data-sugfor="${inp.id}" data-id="${t.id}"><span>${esc(t.text)}</span><small>${esc(t.group)}</small></button>`).join('');box.hidden=false;}
+  box.innerHTML='<div class="sughd">'+(vt?'Đầu việc mẫu · '+esc(vtLabel(vt)):'Đầu việc mẫu trong thư viện (chọn vị trí việc làm để xem đủ danh sách)')+'</div>'+list.map(t=>`<button type="button" class="sugit" data-sugfor="${inp.id}" data-id="${t.id}"><span>${esc(t.text)}</span><small>${esc(t.group)}</small></button>`).join('');box.hidden=false;}
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.sug)showSug(e.target);});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.sug){const id=e.target.id;setTimeout(()=>{const b=document.getElementById('sug-'+id);if(b)b.hidden=true;},150);}});
 document.addEventListener('keydown',e=>{const sb=e.target.dataset&&e.target.dataset.sug&&document.getElementById('sug-'+e.target.id);if(e.key==='Escape'&&sb&&!sb.hidden){sb.hidden=true;return;}
