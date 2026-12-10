@@ -621,13 +621,13 @@ const uObj=id=>users.find(u=>u.id===id);
 // Mã duy nhất cho bản ghi mới (nhiều người cùng nhập không bị trùng)
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function newItem(owner,period,type,src,text,o={}){const it={id:newId('m'),owner,period,type,src,text,status:'chua',note:'',reason:'',level:null,coef:null,assignId:null,chiTieu:'',ketQua:'',sanPham:'',spDuKien:'',yeuCau:'Trong tháng',thoiGian:'Trong tháng',created:nowISO(),doneAt:'',approvedAt:'',approvedBy:'',...o};items.push(it);return it;}
-// Việc do tổ trưởng, nhóm trưởng giao: chỉ giao cho người còn thuộc tổ, nhóm của họ ở tháng đó (người đã chuyển nhóm thì thôi)
+// Việc do tổ trưởng, tổ phó giao: chỉ giao cho người còn thuộc tổ, nhóm của họ ở tháng đó (người đã chuyển nhóm thì thôi)
 function applyAssign(a,pid,at){if(a.periods.includes(pid))return 0;a.periods.push(pid);let n=0;const by=uObj(a.by);
   a.recipients.forEach(uid=>{if(uObj(uid)?.active&&(!by||by.isAdmin||inScope(uid,pid,by))){newItem(uid,pid,a.type,'giao',a.text,{assignId:a.id,created:at,chiTieu:a.chiTieu||''});n++;}});return n;}
 function makeAssign(type,text,pid,recipients,repeat,at,by,chiTieu=''){const a={id:newId('a'),type,text,repeat,periods:[],recipients:[...recipients],at,by,chiTieu};assigns.push(a);applyAssign(a,pid,at);return a;}
 function openPeriod(pid){if(periods.some(p=>p.id===pid))return -1;periods.push({id:pid,state:'open'});periods.sort((a,b)=>a.id<b.id?-1:1);return autoRepeat();}
 // Kỳ được mở sẵn nhiều tháng, nên việc "Lặp hằng tháng" chỉ tự giao cho tháng này và tháng sau (để cán bộ đăng ký trước).
-// Chạy ở máy người giao (tổ trưởng, nhóm trưởng: việc mình giao; QTV: việc QTV giao và việc của người không còn quyền giao),
+// Chạy ở máy người giao (tổ trưởng, tổ phó: việc mình giao; QTV: việc QTV giao và việc của người không còn quyền giao),
 // ngay sau khi nạp dữ liệu mới. Cán bộ không nhận danh sách việc giao.
 const addMonth=(pid,k)=>{const [y,m]=pid.split('-').map(Number),t=y*12+m-1+k;return `${Math.floor(t/12)}-${pad(t%12+1)}`;};
 const myRepeat=a=>{if(!S.user)return false;if(a.by===S.user)return true;const u=me(),by=uObj(a.by);return !!u&&u.isAdmin&&(!by||by.isAdmin||!by.active||!isApprover(by));};
@@ -731,8 +731,8 @@ const regLocked=pid=>!!settings.lockDay&&nowISO().slice(0,10)>lockDate(pid); // 
 const SRC={giao:'Được giao',dk:'Tự đăng ký',ps:'Phát sinh'};
 const RT={HTXS:'Hoàn thành xuất sắc',HTT:'Hoàn thành tốt',HTNV:'Hoàn thành nhiệm vụ',KHT:'Không hoàn thành nhiệm vụ'};
 const LV={dat:'Đạt chỉ tiêu',vuot:'Vượt chỉ tiêu'};
-// Vai trò (08/12/2026): Quản trị viên (isAdmin) > Tổ trưởng (tt) > Nhóm trưởng (nt) > Cán bộ (cb). 'ql' cũ coi như Nhóm trưởng.
-const ROLES={cb:'Cán bộ',nt:'Nhóm trưởng',tt:'Tổ trưởng'};
+// Vai trò (08/12/2026): Quản trị viên (isAdmin) > Tổ trưởng (tt) > Tổ phó (nt) > Cán bộ (cb). 'ql' cũ coi như Tổ phó.
+const ROLES={cb:'Cán bộ',nt:'Tổ phó',tt:'Tổ trưởng'};
 const roleKey=u=>{const r=(u&&u.role)||'cb';return r==='ql'?'nt':ROLES[r]?r:'cb';};
 const roleOf=u=>u.isAdmin?'Quản trị viên':ROLES[roleKey(u)];
 const toName=t=>t||'Chưa có nhóm';
@@ -761,7 +761,7 @@ function moveSet(u,to,toCT,tu){let ls=Array.isArray(u.nhomLS)&&u.nhomLS.length?u
 const isChotTong=(uid=S.user)=>!!settings.chotTong&&settings.chotTong===uid;
 // Người xếp loại chốt theo nhóm (cài đặt xepLoai = {tên nhóm: tên đăng nhập}), QTV cài ở trang Phân quyền.
 const raterOf=(uid,p=S.period)=>{const x=uObj(uid),m=settings.xepLoai||{};return (x&&m[memberAt(x,p).to])||'';};
-// Phạm vi: QTV thấy hết; tổ trưởng thấy cả tổ; nhóm trưởng thấy cả nhóm; cán bộ thấy mình. Tính theo nhóm của tháng p.
+// Phạm vi: QTV thấy hết; tổ trưởng thấy cả tổ; tổ phó thấy cả nhóm; cán bộ thấy mình. Tính theo nhóm của tháng p.
 // Máy chủ kiểm tra lại đúng quy tắc này (perm_ trong Code.gs).
 function inScope(uid,p=S.period,v=me()){if(!v)return false;if(v.isAdmin||uid===v.id)return true;const t=uObj(uid);if(!t)return false;
   if(isChotTong(v.id))return true;if(t.isAdmin)return false;const a=memberAt(t,p),m=memberAt(v,p),rk=roleKey(v);
@@ -770,13 +770,13 @@ function inScope(uid,p=S.period,v=me()){if(!v)return false;if(v.isAdmin||uid===v
 // Duyệt: như phạm vi; riêng việc của chính mình thì chỉ tổ trưởng và QTV được tự duyệt.
 const canApproveOwner=(uid,p=S.period,v=me())=>!!v&&(v.isAdmin||(uid===v.id?roleKey(v)==='tt':inScope(uid,p,v)));
 const isApprover=u=>!!u&&(u.isAdmin||roleKey(u)!=='cb'||isChotTong(u.id)||Object.values(settings.xepLoai||{}).includes(u.id));
-// Người được giao việc: QTV giao mọi người; tổ trưởng cả tổ; nhóm trưởng cả nhóm (không gồm chính mình)
+// Người được giao việc: QTV giao mọi người; tổ trưởng cả tổ; tổ phó cả nhóm (không gồm chính mình)
 const giaoBase=(p=curP())=>{const u=me();return evalUsers().filter(x=>u.isAdmin||(x.id!==u.id&&inScope(x.id,p,u)));};
 const canRate=(uid,p=S.period)=>{if(me().isAdmin)return true;if(isChotTong()&&uid!==S.user)return true;if(ratings[p+'|'+uid])return false;const r=raterOf(uid,p);return r&&r!==uid?r===S.user:canApproveOwner(uid,p);};
 const canEditRating=()=>me().isAdmin||isChotTong();
 function setRater(to,uid){const m=Object.assign({},settings.xepLoai||{});
   if(uid){m[to]=uid;toast(`${uObj(uid).name} xếp loại chốt ${to}, được duyệt KPI, OKR cả nhóm.`);}
-  else{delete m[to];toast(`Bỏ người xếp loại chốt ${to}: nhóm trưởng, tổ trưởng chốt như thường.`);}
+  else{delete m[to];toast(`Bỏ người xếp loại chốt ${to}: tổ phó, tổ trưởng chốt như thường.`);}
   settings.xepLoai=m;}
 function setChotTong(uid){
   if(uid){settings.chotTong=uid;toast(`${uObj(uid).name} là người chốt tổng, được duyệt KPI, OKR mọi người.`);}
@@ -1323,7 +1323,7 @@ function summary(){
 }
 
 // ================= BÁO CÁO =================
-// Báo cáo: QTV cả đơn vị; tổ trưởng cả tổ; nhóm trưởng cả nhóm (theo nhóm của tháng báo cáo)
+// Báo cáo: QTV cả đơn vị; tổ trưởng cả tổ; tổ phó cả nhóm (theo nhóm của tháng báo cáo)
 function repPeople(){let ppl=scope(S.rep.period);if(S.rep.to!=='*')ppl=ppl.filter(x=>x.to===S.rep.to);if(S.rep.who!=='*')ppl=ppl.filter(x=>x.id===S.rep.who);return ppl;}
 function repFilters(){
   const sc=scope(S.rep.period),tos=[...new Set(sc.map(x=>x.to))],multi=sc.length>1;
@@ -1610,7 +1610,7 @@ function tdCopyText(){const p=S.period,msg=($('#td-msg')?.value||'').trim();
   return `${msg}\nDanh sách (${ppl.length} đ/c):\n\n`+parts.map(([l,g],k)=>`${LA[k]}. ${l} (${g.length} đ/c)\n${tdByTeam(g)}`).join('\n\n');}
 
 // ================= BÁO CÁO THÁNG CỦA TÔI + XUẤT WORD =================
-const LEAD_CV=['Trưởng','Phó','Tổ trưởng','Nhóm trưởng'];
+const LEAD_CV=['Trưởng','Phó','Tổ trưởng','Tổ phó'];
 const isLead=u=>roleKey(u)!=='cb'||LEAD_CV.includes(u.cv);
 const NX_LBL=['1. Về phẩm chất, đạo đức, lối sống, uy tín và ý thức tổ chức kỷ luật','2. Kết quả thực hiện chức trách, nhiệm vụ','3. Kết quả nổi trội, đổi mới, sáng tạo, thành tích, sáng kiến (nếu có)','4. Tình hình địa bàn, lĩnh vực, đối tượng được giao quản lý (nếu có)','5. Kết quả khắc phục tồn tại, hạn chế kỳ trước','6. Tồn tại, hạn chế phát sinh trong tháng; nguyên nhân và biện pháp khắc phục','7. Kết quả thực hiện trách nhiệm lãnh đạo, chỉ đạo, quản lý, điều hành'];
 const repKey=(uid,p)=>p+'|'+uid;
@@ -1789,7 +1789,7 @@ async function previewDoc(kind,uid,p){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.pvov')){e.stopImmediatePropagation();closePreview();}},true);
 
 // ================= PHÂN QUYỀN & NHÓM (QTV: cả đơn vị; Tổ trưởng: tổ của mình) =================
-// Không còn tích tay người duyệt: nhóm trưởng duyệt cả nhóm, tổ trưởng duyệt cả tổ (kể cả của mình), QTV duyệt mọi người.
+// Không còn tích tay người duyệt: tổ phó duyệt cả nhóm, tổ trưởng duyệt cả tổ (kể cả của mình), QTV duyệt mọi người.
 // Chuyển nhóm chỉ có hiệu lực từ đầu tháng sau (tháng cũ vẫn tính theo nhóm cũ).
 function pqView(){
   const u=me(),admin=u.isAdmin,cur=curP(),nx=addMonth(cur,1),myTo=memberAt(u,cur).toCT;
@@ -1801,11 +1801,11 @@ function pqView(){
   const struct=tos.map(t=>{const mem=pool.filter(x=>(x.toCT||'')===t);if(!mem.length)return '';
     const tt=leadsOf(mem,'tt'),groups=[...new Set(mem.map(x=>x.to||''))].sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'vi'));
     return `<section class="panel"><div class="toolbar"><h3 class="h3">${esc(t||'Chưa có tổ')}</h3><div class="spacer"></div>
-      <span class="sub" style="margin:0">Tổ trưởng: ${tt.length?`<b>${nm(tt)}</b>`:'<span class="neg">Chưa có</span> (Quản trị viên duyệt cho nhóm trưởng)'}</span></div>
-      <div class="tw"><table><thead><tr><th>Nhóm</th><th>Nhóm trưởng</th><th class="n">Số người</th><th>Ai duyệt cán bộ trong nhóm</th></tr></thead><tbody>
+      <span class="sub" style="margin:0">Tổ trưởng: ${tt.length?`<b>${nm(tt)}</b>`:'<span class="neg">Chưa có</span> (Quản trị viên duyệt cho tổ phó)'}</span></div>
+      <div class="tw"><table><thead><tr><th>Nhóm</th><th>Tổ phó</th><th class="n">Số người</th><th>Ai duyệt cán bộ trong nhóm</th></tr></thead><tbody>
       ${groups.map(g=>{const gm=mem.filter(x=>(x.to||'')===g),nt=leadsOf(gm,'nt');
         return `<tr><td><b>${esc(toName(g))}</b></td><td>${nt.length?nm(nt):'<span class="neg">Chưa có</span>'}</td><td class="n">${gm.length}</td>
-          <td>${[nt.length?'Nhóm trưởng':'',tt.length?'Tổ trưởng':'','Quản trị viên'].filter(Boolean).join(', ')}</td></tr>`;}).join('')}
+          <td>${[nt.length?'Tổ phó':'',tt.length?'Tổ trưởng':'','Quản trị viên'].filter(Boolean).join(', ')}</td></tr>`;}).join('')}
       </tbody></table></div></section>`;}).join('');
   const q=norm(S.pqLQ||'');let rows=pool.filter(x=>admin||x.id!==u.id);
   if(admin&&S.pqTo&&S.pqTo!=='*')rows=rows.filter(x=>(x.toCT||'')===S.pqTo);
@@ -1818,8 +1818,8 @@ function pqView(){
     if(!admin&&(x.id===u.id||x.isAdmin))return '<span class="sub">—</span>';
     return `<div class="row" style="gap:6px;flex-wrap:nowrap"><select id="mv-to-${x.id}" aria-label="Nhóm mới của ${esc(x.name)}" style="width:auto">${nhomOpts(x.to)}</select>${admin?`<select id="mv-ct-${x.id}" aria-label="Tổ mới của ${esc(x.name)}" style="width:auto"><option value="">— Chưa có tổ —</option>${tosAll.map(t=>`<option ${t===(x.toCT||'')?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}<button class="btn sm" data-act="mv" data-u="${x.id}">Chuyển</button></div>`;};
   const roleCell=x=>x.isAdmin?'<b>Quản trị viên</b>':admin?`<select data-role="${x.id}" aria-label="Vai trò của ${esc(x.name)}" style="width:auto">${Object.keys(ROLES).map(k=>`<option value="${k}" ${roleKey(x)===k?'selected':''}>${ROLES[k]}</option>`).join('')}</select>`:esc(roleOf(x));
-  return `<div class="head"><h2>${admin?'Phân quyền & nhóm':'Tổ của tôi: '+esc(myTo||'chưa có tổ')}</h2><p>Quản trị viên &gt; Tổ trưởng &gt; Nhóm trưởng &gt; Cán bộ. <b>Nhóm trưởng</b> xem, duyệt, giao việc, xuất báo cáo cho người trong nhóm mình. <b>Tổ trưởng</b> làm được như vậy cho cả tổ và tự duyệt việc của mình. <b>Quản trị viên</b> làm được mọi việc. Ai duyệt ai là tự động theo tổ, nhóm, không cần tích tay.</p></div>
-    <div class="notice info"><b>Chuyển nhóm chỉ có hiệu lực từ đầu tháng sau</b> (${pLabel(nx)}). Tháng này và các tháng trước vẫn tính ở nhóm cũ: nhóm trưởng cũ vẫn duyệt, xếp loại những tháng đó.${admin?'':' Tổ trưởng chuyển được người trong tổ sang nhóm khác, không đổi tổ.'}</div>
+  return `<div class="head"><h2>${admin?'Phân quyền & nhóm':'Tổ của tôi: '+esc(myTo||'chưa có tổ')}</h2><p>Quản trị viên &gt; Tổ trưởng &gt; Tổ phó &gt; Cán bộ. <b>Tổ phó</b> xem, duyệt, giao việc, xuất báo cáo cho người trong nhóm mình. <b>Tổ trưởng</b> làm được như vậy cho cả tổ và tự duyệt việc của mình. <b>Quản trị viên</b> làm được mọi việc. Ai duyệt ai là tự động theo tổ, nhóm, không cần tích tay.</p></div>
+    <div class="notice info"><b>Chuyển nhóm chỉ có hiệu lực từ đầu tháng sau</b> (${pLabel(nx)}). Tháng này và các tháng trước vẫn tính ở nhóm cũ: tổ phó cũ vẫn duyệt, xếp loại những tháng đó.${admin?'':' Tổ trưởng chuyển được người trong tổ sang nhóm khác, không đổi tổ.'}</div>
     ${struct}
     <section class="panel">
       <div class="toolbar"><h3 class="h3">${admin?'Vai trò và chuyển nhóm':'Chuyển nhóm'}</h3><div class="spacer"></div>
@@ -1833,10 +1833,10 @@ function pqView(){
     ${admin?(()=>{const ev=evalUsers(),xl=settings.xepLoai||{},gs=(settings.tos||[]).filter(t=>ev.some(x=>x.to===t)||xl[t]);
       return `<section class="panel" id="xl-set">
       <div class="toolbar"><h3 class="h3">Người xếp loại chốt (không bắt buộc)</h3><div class="spacer"></div><span class="sub" style="margin:0">Chọn là lưu ngay</span></div>
-      <p class="formula pad" style="margin:0">Để trống thì nhóm trưởng, tổ trưởng chốt xếp loại như thường. Chọn một người cho nhóm thì chỉ người đó chốt xếp loại nhóm đó (và được duyệt KPI, OKR cả nhóm). Đã chốt rồi thì chỉ Quản trị viên và Người chốt tổng sửa được.</p>
+      <p class="formula pad" style="margin:0">Để trống thì tổ phó, tổ trưởng chốt xếp loại như thường. Chọn một người cho nhóm thì chỉ người đó chốt xếp loại nhóm đó (và được duyệt KPI, OKR cả nhóm). Đã chốt rồi thì chỉ Quản trị viên và Người chốt tổng sửa được.</p>
       <div class="tw"><table><thead><tr><th>Nhóm</th><th class="n">Số cán bộ</th><th>Người xếp loại chốt</th></tr></thead><tbody>
       <tr style="background:var(--accent-soft)"><td><b>Người chốt tổng</b><div class="sub">Cả đơn vị: xếp loại và sửa xếp loại đã chốt như Quản trị viên</div></td><td class="n">${ev.length}</td><td>${personPick('xl-tong','chot-tong',settings.chotTong,'Gõ tên để tìm người chốt tổng','','— Bỏ chọn (không có người chốt tổng) —')}</td></tr>
-      ${gs.map((t,i)=>`<tr><td><b>${esc(t)}</b></td><td class="n">${ev.filter(x=>x.to===t).length}</td><td>${personPick('xl-'+i,'xl-set',xl[t],'Gõ tên để tìm người xếp loại chốt',`data-to="${esc(t)}"`,'— Bỏ chọn (nhóm trưởng, tổ trưởng chốt) —')}</td></tr>`).join('')}
+      ${gs.map((t,i)=>`<tr><td><b>${esc(t)}</b></td><td class="n">${ev.filter(x=>x.to===t).length}</td><td>${personPick('xl-'+i,'xl-set',xl[t],'Gõ tên để tìm người xếp loại chốt',`data-to="${esc(t)}"`,'— Bỏ chọn (tổ phó, tổ trưởng chốt) —')}</td></tr>`).join('')}
       </tbody></table></div></section>`;})():''}`;
 }
 // Chuyển nhóm cho người x sang nhóm `to`, tổ `toCT`, hiệu lực từ đầu tháng sau
@@ -1922,7 +1922,7 @@ function accounts(){
         ${e?`<div class="field"><label for="nu-when">Đổi tổ, nhóm có hiệu lực</label><select id="nu-when"><option value="next">Từ ${pLabel(addMonth(curP(),1))} (chuyển nhóm)</option><option value="now">Ngay từ ${pLabel(curP())} (sửa nhập nhầm)</option></select></div>`:''}
         <div class="field"><label for="nu-extra">Quyền khác</label><select id="nu-extra">${(()=>{const cur=f?(f.isAdmin?(f.evaluated===false?'an':'a'):(f.evaluated===false?'x':'n')):'n';return [['n','Không có · được chấm điểm'],['a','Quản trị viên · được chấm điểm'],['an','Quản trị viên · không chấm điểm'],['x','Không chấm điểm (không tính KPI/OKR)']].map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${l}</option>`).join('');})()}</select></div>
       </div>
-      <p class="formula" style="margin:0">${e?'':`Mật khẩu ban đầu: <b>${DEFAULT_PW}</b>. `}Ai duyệt là tự động: nhóm trưởng duyệt cả nhóm, tổ trưởng duyệt cả tổ (kể cả của mình), Quản trị viên duyệt mọi người.${e&&moveOf(e)?` <b>Đang có lịch chuyển sang ${esc(toName(moveOf(e).to))} từ ${pLabel(moveOf(e).tu)}</b> (xem trang Phân quyền &amp; nhóm).`:''}</p>
+      <p class="formula" style="margin:0">${e?'':`Mật khẩu ban đầu: <b>${DEFAULT_PW}</b>. `}Ai duyệt là tự động: tổ phó duyệt cả nhóm, tổ trưởng duyệt cả tổ (kể cả của mình), Quản trị viên duyệt mọi người.${e&&moveOf(e)?` <b>Đang có lịch chuyển sang ${esc(toName(moveOf(e).to))} từ ${pLabel(moveOf(e).tu)}</b> (xem trang Phân quyền &amp; nhóm).`:''}</p>
       <div class="row" style="justify-content:flex-end;gap:8px">${!e&&S.userDraft?'<button class="btn ghost" type="button" data-act="user-discard" style="margin-right:auto">Xóa nháp</button>':''}<button class="btn ghost" type="button" data-act="edit-user-cancel">${e?'Hủy':'Đóng, lưu nháp'}</button><button class="btn pri" type="submit">${e?'Lưu thay đổi':'Thêm tài khoản'}</button></div>
     </form></div>`:''}
     <section class="panel">
@@ -1941,7 +1941,7 @@ function accounts(){
 
 // ================= QTV: THÊM TÀI KHOẢN HÀNG LOẠT BẰNG EXCEL =================
 // File mẫu: trang "Tài khoản" (dòng 1 tên cột, dòng 2 ví dụ, nhập từ dòng 3) + trang ẩn "Danh_muc" cho các ô chọn.
-// 08/12/2026: bỏ cột "Người duyệt" (ai duyệt là tự động theo tổ, nhóm); Vai trò: Cán bộ / Nhóm trưởng / Tổ trưởng
+// 08/12/2026: bỏ cột "Người duyệt" (ai duyệt là tự động theo tổ, nhóm); Vai trò: Cán bộ / Tổ phó / Tổ trưởng
 const TK_COLS=['Họ tên','Số hiệu','Cấp bậc','Ngày sinh','Tổ','Nhóm','Chức vụ','Vai trò','Trạng thái'];
 const TK_EX={name:'Nguyễn Văn An',sh:'123456'};
 // Mỗi tổ một mã viết tắt; hai tổ trùng mã thì tổ sau dùng tên đầy đủ
@@ -2020,7 +2020,7 @@ function tkCheck(rows,file){
     const tv=String(g(r,'Tổ')),toCT=tv===''?'':toMap[norm(tv)];if(toCT==null)e.push(`Không có tổ "${tv}"`);
     const nv=String(g(r,'Nhóm')),to=pick(settings.tos,nv);if(nv&&!to)e.push(`Không có nhóm "${nv}"`);
     const cvv=String(g(r,'Chức vụ')),cv=cvv===''?(pick(settings.cvs,'Cán bộ')||settings.cvs[0]||'Cán bộ'):pick(settings.cvs,cvv);if(!cv)e.push(`Không có chức vụ "${cvv}"`);
-    const rv=norm(String(g(r,'Vai trò'))),role=!rv||rv==='can bo'?'cb':rv==='nhom truong'||rv==='quan ly'?'nt':rv==='to truong'?'tt':null;if(!role)e.push('Vai trò chỉ được "Cán bộ", "Nhóm trưởng" hoặc "Tổ trưởng"');
+    const rv=norm(String(g(r,'Vai trò'))),role=!rv||rv==='can bo'?'cb':rv==='to pho'||rv==='nhom truong'||rv==='quan ly'?'nt':rv==='to truong'?'tt':null;if(!role)e.push('Vai trò chỉ được "Cán bộ", "Tổ phó" hoặc "Tổ trưởng"');
     const sv=norm(String(g(r,'Trạng thái'))),active=!sv||sv==='dang dung'?true:sv==='da khoa'?false:null;if(active==null)e.push('Trạng thái chỉ được "Đang dùng" hoặc "Đã khóa"');
     x.data={name,soHieu:sh,capBac:capBac||'',ngaySinh:nsv||'',toCT:toCT||'',to:to||'',cv:cv||'',role:role||'cb',isAdmin:false,evaluated:true};x.active=active!==false;
     out.push(x);});
