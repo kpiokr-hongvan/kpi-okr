@@ -2224,13 +2224,12 @@ function tnView(){
     <div class="${c.pr.code==='HTXS'?'t-good':c.pr.code==='HTT'?'t-info':'t-warn'}"><span class="lbl">Hệ thống đề xuất</span><span class="v" style="font-size:18px">${RT[c.pr.code]}</span><span class="s">${esc(c.pr.note)}</span></div>
   </section>`;
   // Bước 1: vị trí việc làm
-  const mineG=vtList('KPI'),allG=[...new Set(library.filter(t=>t.type==='KPI').map(t=>t.group))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const shown=[...new Set([...h.vts,...(S.tn.allVt?allG:mineG)])];
-  const step1=`<section class="panel"><div class="tkhd"><h3 class="h3">Bước 1. Chọn vị trí việc làm của tôi</h3>
-      <button class="btn sm ghost" data-act="tn-allvt">${S.tn.allVt?'Chỉ hiện vị trí của tổ tôi':'Hiện cả vị trí của tổ khác'}</button></div>
-    <div class="pad stack"><p class="sub" style="margin:0">Làm nhiều vị trí thì chọn hết. Mỗi vị trí hiện danh sách đầu việc mẫu ở bước 2.</p>
-      ${shown.length?`<div class="tkvt">${shown.map(g=>{const on=h.vts.includes(g);return `<label class="${on?'on':''}"><input type="checkbox" data-act="tn-vt" data-g="${esc(g)}" ${on?'checked':''} ${ro?'disabled':''}>${esc(S.tn.allVt?g:vtLabel(g))}</label>`;}).join('')}</div>`
-        :'<div class="empty">Thư viện chưa có đầu việc cho tổ của bạn. Bấm "Hiện cả vị trí của tổ khác" hoặc thêm việc ở bước 2.</div>'}</div></section>`;
+  // Hồng Vân 10/12/2026: hiện MỌI vị trí trong thư viện (không giới hạn theo tổ), vị trí của tổ mình lên đầu
+  const shown=[...new Set([...h.vts,...vtAll('KPI')])];
+  const step1=`<section class="panel"><div class="tkhd"><h3 class="h3">Bước 1. Chọn vị trí việc làm của tôi</h3></div>
+    <div class="pad stack"><p class="sub" style="margin:0">Chọn đúng vị trí mình làm (của tổ nào cũng được). Làm nhiều vị trí thì chọn hết. Mỗi vị trí hiện danh sách đầu việc mẫu ở bước 2.</p>
+      ${shown.length?`<div class="tkvt">${shown.map(g=>{const on=h.vts.includes(g);return `<label class="${on?'on':''}"><input type="checkbox" data-act="tn-vt" data-g="${esc(g)}" ${on?'checked':''} ${ro?'disabled':''}>${esc(vtLabel(g))}</label>`;}).join('')}</div>`
+        :'<div class="empty">Thư viện chưa có đầu việc KPI nào. Thêm việc ở bước 2.</div>'}</div></section>`;
   // Bước 2: mỗi vị trí 1 bảng chọn việc (chỉ để nhập; phiếu in gộp chung)
   const step2=h.vts.map(g=>{
     const lib=library.filter(t=>t.type==='KPI'&&t.group===g),libIds=new Set(lib.map(t=>t.id));
@@ -2273,7 +2272,8 @@ function tnView(){
 }
 function tnModal(c){const src=S.tn.add,h=c.h,isOkr=src==='okr';
   const title=src==='cs'?'Thêm KPI cơ sở':src==='ps'?'Thêm KPI phát sinh':'Thêm OKR';
-  const vts=h.vts,sel=S.tn.addVt||(src==='cs'?vts[0]||'':'');
+  // KPI cơ sở: vị trí đã chọn ở bước 1; KPI phát sinh, OKR: mọi vị trí trong thư viện (tổ mình lên đầu)
+  const vts=src==='cs'?h.vts:vtAll(isOkr?'OKR':'KPI'),sel=S.tn.addVt||(src==='cs'?vts[0]||'':'');
   return `<div class="ov" data-act="tn-close-ov"><form class="modal md panel pad stack" id="f-tn" role="dialog" aria-modal="true" aria-labelledby="tn-h" style="max-width:640px">
     <div class="mhead"><h3 class="h3" id="tn-h">${title}</h3><button class="btn ghost sm" type="button" data-act="tn-close" aria-label="Đóng">✕</button></div>
     <div class="field"><label for="tn-vt">Vị trí việc làm${src==='cs'?'':' (không bắt buộc)'}</label><select id="tn-vt" ${src==='cs'?'required':''}>
@@ -2285,10 +2285,9 @@ function tnModal(c){const src=S.tn.add,h=c.h,isOkr=src==='okr';
     <div class="field"><label for="tn-kq">Kết quả</label><select id="tn-kq">${TN_OPTS[src].map(k=>`<option value="${k}">${TN_KQ[k]}</option>`).join('')}</select></div>
     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" type="button" data-act="tn-close">Đóng</button><button class="btn pri" type="submit">Thêm</button></div>
   </form></div>`;}
-// Gợi ý đầu việc mẫu cho form thêm: theo vị trí đang chọn (OKR: các nhóm OKR của tổ mình + Chung), bỏ việc đã có trong phiếu
+// Gợi ý đầu việc mẫu cho form thêm: theo vị trí đang chọn (cả KPI và OKR, không lọc theo tổ); không chọn vị trí thì cả thư viện. Bỏ việc đã có trong phiếu
 function tnSugList(src,vt,q){const u=me(),y=tnYear(),type=src==='okr'?'OKR':'KPI',qq=norm(q||'').trim();
-  const okrG=new Set([...vtList('OKR'),...tnHead(u.id,y).vts.map(g=>g.split(' · ')[0])]);
-  let list=library.filter(t=>t.type===type&&(type==='OKR'?(vt?t.group===vt||okrG.has(t.group)||okrG.has(libTo(t)):okrG.has(t.group)||okrG.has(libTo(t))):vt?t.group===vt:true));
+  let list=library.filter(t=>t.type===type&&(!vt||t.group===vt));
   list=list.filter(t=>!tnDup(u.id,y,src,t.text,t.id)&&(!qq||norm(t.text).includes(qq))).slice(0,60);
   if(!list.length)return `<div class="sub pad" style="margin:0">${qq?'Không có đầu việc mẫu khớp. Cứ gõ nội dung rồi bấm Thêm.':'Không còn đầu việc mẫu nào chưa chọn.'}</div>`;
   return list.map(t=>`<button type="button" data-tnsug="${t.id}">${esc(t.text)}<small>${esc(t.group)}</small></button>`).join('');}
@@ -2434,7 +2433,6 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(!a.startsWith('tn-'))return;
   const u=me(),y=tnYear(),it=b.dataset.id&&tkItems.find(i=>i.id===b.dataset.id);
   switch(a){
-    case 'tn-allvt':S.tn.allVt=!S.tn.allVt;break;
     case 'tn-kq':if(it&&tnOpen()){it.kq=b.dataset.kq;tnTouch(it.owner,it.year);}break;
     case 'tn-pickall':{const g=b.dataset.g;let n=0;library.filter(t=>t.type==='KPI'&&t.group===g).forEach(t=>{if(!tnDup(u.id,y,'cs',t.text,t.id)){tnAdd('cs',{vt:g,lib:t.id,text:t.text});n++;}});toast(n?`Đã chọn thêm ${n} việc.`:'Đã chọn hết rồi.');break;}
     case 'tn-unpick':{const g=b.dataset.g,list=tnMine(u.id,y).filter(i=>i.src==='cs'&&i.vt===g);list.forEach(tnDel);toast(`Đã bỏ chọn ${list.length} việc.`);break;}
