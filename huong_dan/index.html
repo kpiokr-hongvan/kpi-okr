@@ -196,38 +196,38 @@ const D=[
 {r:U,s:'Hỏi đáp',t:'Ứng dụng báo lỗi, không tải được',k:'loi',b:`<p>Kiểm tra mạng, tải lại trang. Vẫn lỗi thì báo quản trị viên.</p>`},
 // ===== QUẢN TRỊ =====
 {r:A,s:'Bắt đầu',t:'Quản trị viên làm những việc gì?',b:`<div class="tw"><table><tr><th>Việc</th><th>Làm ở đâu</th><th>Khi nào</th></tr>
-<tr><td>Tạo nhóm, chức vụ, thông tin in</td><td>Cài đặt</td><td>Lúc đầu</td></tr>
+<tr><td>Lãnh đạo phụ trách tổ, chức vụ, thông tin in</td><td>Cài đặt</td><td>Lúc đầu</td></tr>
 <tr><td>Tạo tài khoản</td><td>Tài khoản</td><td>Lúc đầu, có người mới</td></tr>
-<tr><td>Chọn tổ trưởng, tổ phó; chuyển nhóm</td><td>Phân quyền &amp; nhóm</td><td>Lúc đầu, đổi nhân sự</td></tr>
+<tr><td>Chọn tổ trưởng, tổ phó; chuyển tổ</td><td>Phân quyền &amp; tổ</td><td>Lúc đầu, đổi nhân sự</td></tr>
 <tr><td>Đầu việc mẫu</td><td>Thư viện đầu việc</td><td>Khi cần</td></tr>
 <tr><td>Giao việc, nhắc đăng ký</td><td>Giao việc; Theo dõi nhập liệu</td><td>Đầu tháng</td></tr>
 <tr><td>Duyệt</td><td>Chờ duyệt</td><td>Trong tháng</td></tr>
 <tr><td>Xếp loại, chốt tháng</td><td>Tổng hợp & xếp loại; Kỳ & chốt tháng</td><td>Cuối tháng</td></tr>
 <tr><td>Xem kết quả cả năm của mọi người</td><td>Tổng hợp cả năm</td><td>Cuối năm, khi cần</td></tr></table></div>
 <p>Tổ trưởng, tổ phó dùng được các mục Theo dõi, Duyệt, Giao việc, Xếp loại và Báo cáo, nhưng chỉ với người mình phụ trách (xem mục "Ai được xem, duyệt, giao việc cho ai?"). Thiết lập hệ thống chỉ quản trị viên làm.</p>`},
-{r:A,s:'Bắt đầu',t:'Ai được xem, duyệt, giao việc cho ai?',k:'phan quyen to truong nhom truong vai tro tu duyet',b:`<p>Thứ bậc: <b>Quản trị viên</b> &gt; <b>Tổ trưởng</b> &gt; <b>Tổ phó</b> &gt; <b>Cán bộ</b>. Ai duyệt ai là tự động theo tổ, nhóm của từng người, không phải tích tay.</p>
+{r:A,s:'Bắt đầu',t:'Ai được xem, duyệt, giao việc cho ai?',k:'phan quyen to truong nhom truong vai tro tu duyet',b:`<p>Thứ bậc: <b>Quản trị viên</b> &gt; <b>Tổ trưởng</b> &gt; <b>Tổ phó</b> &gt; <b>Cán bộ</b>. Ai duyệt ai là tự động theo tổ của từng người, không phải tích tay.</p>
 <div class="tw"><table><tr><th>Vai trò</th><th>Thấy, duyệt, xếp loại, xuất báo cáo</th><th>Giao việc cho</th><th>Tự duyệt việc của mình</th></tr>
 <tr><td>Cán bộ</td><td>Chỉ của mình (không duyệt)</td><td>—</td><td>Không</td></tr>
-<tr><td>Tổ phó</td><td>Cán bộ cùng nhóm</td><td>Cán bộ cùng nhóm</td><td>Không: tổ trưởng hoặc quản trị duyệt</td></tr>
+<tr><td>Tổ phó</td><td>Mọi người cùng tổ, trừ tổ trưởng</td><td>Cả tổ</td><td>Không: tổ trưởng, tổ phó khác hoặc quản trị duyệt</td></tr>
 <tr><td>Tổ trưởng</td><td>Mọi người cùng tổ (cả các tổ phó)</td><td>Cả tổ</td><td>Có</td></tr>
 <tr><td>Quản trị viên</td><td>Toàn đơn vị</td><td>Toàn đơn vị</td><td>Có</td></tr></table></div>
-<ul><li>Nhóm chưa có tổ phó: tổ trưởng duyệt. Tổ chưa có tổ trưởng: quản trị viên duyệt cho tổ phó.</li>
+<ul><li>Tổ chưa có tổ trưởng: quản trị viên duyệt cho tổ phó. Lãnh đạo xã (không thuộc tổ nào): quản trị viên duyệt.</li>
 <li>Các trang có chọn tháng đều mở sẵn <b>tháng hiện tại</b>; chọn tháng khác ở ô Tháng.</li></ul>`},
 {r:A,s:'Bắt đầu',t:'Đăng nhập quản trị và đổi mật khẩu',k:'quantri mat khau trang du lieu',b:`<ol><li>Đăng nhập bằng tài khoản quản trị viên của đơn vị và mật khẩu.</li>
 <li>Bấm <b>Đổi mật khẩu</b> ngay lần đầu: mật khẩu mặc định in công khai trên khung đăng nhập.</li>
-<li>Quản trị vào thẳng <b>Tổng quan đơn vị</b>: thẻ số liệu, "Việc cần làm ngay", tiến độ theo nhóm.</li></ol>
+<li>Quản trị vào thẳng <b>Tổng quan đơn vị</b>: thẻ số liệu, "Việc cần làm ngay", tiến độ theo tổ.</li></ol>
 <p>Nút <b>Trang dữ liệu ↗</b> cuối menu mở Google Sheet dữ liệu. Không sửa tay trong Sheet.</p>
 <p>Người vừa là cán bộ vừa là tổ trưởng, tổ phó thấy thanh <b>Của tôi / Quản lý đơn vị</b>: số đỏ trên Quản lý đơn vị là việc chờ duyệt.</p>`},
-{r:A,s:'Thiết lập',t:'Cài đặt: nhóm, chức vụ, cách tính điểm, thông tin in',k:'nhom lanh dao phu trach han chot',b:`<ul><li><b>Nhóm & lãnh đạo phụ trách</b>: + Thêm nhóm. Tên lãnh đạo được in vào Chương trình tháng của nhóm.</li>
+{r:A,s:'Thiết lập',t:'Cài đặt: tổ, chức vụ, cách tính điểm, thông tin in',k:'to lanh dao phu trach han chot',b:`<ul><li><b>Tổ & lãnh đạo phụ trách</b>: bấm <b>Sửa</b> trên dòng tổ để điền lãnh đạo phụ trách. Tên lãnh đạo được in vào Chương trình tháng của cán bộ trong tổ.</li>
 <li><b>Chức vụ</b>: chức vụ bắt đầu bằng "Phó" tính vào tỷ lệ 25% cấp Phó.</li>
 <li><b>Cách tính điểm</b>: Điểm chuẩn KPI (40), Hạn chốt đăng ký (0 = không chốt). Bấm <b>Lưu</b>.</li>
 <li><b>Thông tin in Word</b>: tên đơn vị, địa danh, người ký. "Phó trưởng (phê duyệt)" in ở ô ký Chương trình và Báo cáo.</li></ul>
-<p class="note">Tạo nhóm trước, rồi mới tạo tài khoản.</p>`},
+`},
 {r:A,s:'Thiết lập',t:'Thêm nhiều tài khoản bằng Excel',k:'nhap excel file mau tai khoan',b:`<ol><li>Vào <b>Tài khoản</b> → <b>Xuất file mẫu</b>.</li>
-<li>Điền từ dòng 3: Họ tên, Số hiệu, Cấp bậc, Ngày sinh, Tổ, Nhóm, Chức vụ, Vai trò (Cán bộ, Tổ phó hoặc Tổ trưởng), Trạng thái. Nhóm phải trùng tên đã tạo ở Cài đặt (để trống nếu chưa có nhóm).</li>
+<li>Điền từ dòng 3: Họ tên, Số hiệu, Cấp bậc, Ngày sinh, Tổ, Chức vụ, Vai trò (Cán bộ, Tổ phó hoặc Tổ trưởng), Trạng thái. Lãnh đạo xã để trống ô Tổ.</li>
 <li>Bấm <b>Nhập từ Excel</b>, chọn file, xem lại rồi xác nhận.</li></ol>`},
 {r:A,s:'Thiết lập',t:'Thêm, sửa, khóa một tài khoản',k:'quyen khac quan tri khong cham diem',b:`<p><b>+ Thêm tài khoản</b> → điền → <b>Thêm tài khoản</b>. Ô <b>Tổ</b> quyết định cán bộ thấy đầu việc mẫu của tổ nào. Ô <b>Vai trò</b>: Cán bộ, Tổ phó hoặc Tổ trưởng.</p>
-<p>Sửa tài khoản mà đổi Tổ hoặc Nhóm: ô <b>Đổi tổ, nhóm có hiệu lực</b> mặc định là <b>từ tháng sau</b>; chọn "Ngay từ tháng này" chỉ khi sửa nhập nhầm.</p>
+<p>Sửa tài khoản mà đổi Tổ: ô <b>Đổi tổ có hiệu lực</b> mặc định là <b>từ tháng sau</b>; chọn "Ngay từ tháng này" chỉ khi sửa nhập nhầm.</p>
 <div class="tw"><table><tr><th>Quyền khác</th><th>Dùng cho</th></tr>
 <tr><td>Không có · được chấm điểm</td><td>Cán bộ thường</td></tr>
 <tr><td>Quản trị viên · được chấm điểm</td><td>Cán bộ kiêm quản trị</td></tr>
@@ -235,24 +235,24 @@ const D=[
 <tr><td>Không chấm điểm</td><td>Lãnh đạo chỉ duyệt</td></tr></table></div>
 <p>Nút trên mỗi dòng: <b>Sửa</b>, <b>Đặt lại MK</b>, <b>Khóa / Mở khóa</b>. Người chuyển công tác thì khóa, không xóa.</p>`},
 {r:A,s:'Thiết lập',t:'Cán bộ quên mật khẩu',k:'dat lai mat khau',b:`<p>Tài khoản → <b>Đặt lại MK</b> trên dòng người đó. Báo họ đăng nhập bằng mật khẩu mặc định rồi tự đổi.</p>`},
-{r:A,s:'Thiết lập',t:'Chọn tổ trưởng, tổ phó',k:'phan quyen nhom vai tro nguoi duyet xep loai chot tong',b:`<ol><li>Vào <b>Phân quyền &amp; nhóm</b>. Đầu trang là bảng từng tổ: tổ trưởng, các nhóm, tổ phó, số người, ai duyệt.</li>
-<li>Ở bảng <b>Vai trò và chuyển nhóm</b>, chọn Cán bộ / Tổ phó / Tổ trưởng ở cột Vai trò. Chọn là lưu ngay.</li></ol>
-<p>Không cần chỉ định người duyệt: tổ phó tự duyệt được cả nhóm, tổ trưởng cả tổ.</p>
-<p>Bảng <b>Người xếp loại chốt</b> (không bắt buộc): chọn 1 người chốt xếp loại cho một nhóm. <b>Người chốt tổng</b> sửa được xếp loại đã chốt cho cả đơn vị.</p>`},
-{r:A,s:'Thiết lập',t:'Chuyển cán bộ sang nhóm khác',k:'chuyen nhom doi nhom het thang thang sau',b:`<p>Chuyển nhóm <b>chỉ có hiệu lực từ đầu tháng sau</b>. Tháng này và các tháng trước vẫn tính ở nhóm cũ: tổ phó cũ vẫn duyệt, xếp loại những tháng đó.</p>
-<ol><li>Vào <b>Phân quyền &amp; nhóm</b> (tổ trưởng: menu <b>Tổ của tôi</b>).</li>
-<li>Trên dòng người cần chuyển, chọn nhóm mới (quản trị chọn được cả tổ mới), bấm <b>Chuyển</b>.</li>
+{r:A,s:'Thiết lập',t:'Chọn tổ trưởng, tổ phó',k:'phan quyen to vai tro nguoi duyet xep loai chot tong',b:`<ol><li>Vào <b>Phân quyền &amp; tổ</b>. Đầu trang là bảng từng tổ: tổ trưởng, tổ phó, số người, ai duyệt.</li>
+<li>Ở bảng <b>Vai trò và chuyển tổ</b>, chọn Cán bộ / Tổ phó / Tổ trưởng ở cột Vai trò. Chọn là lưu ngay.</li></ol>
+<p>Không cần chỉ định người duyệt: tổ trưởng và tổ phó tự duyệt được cả tổ (tổ phó không duyệt tổ trưởng).</p>
+<p>Bảng <b>Người xếp loại chốt</b> (không bắt buộc): chọn 1 người chốt xếp loại cho một tổ. <b>Người chốt tổng</b> sửa được xếp loại đã chốt cho cả đơn vị.</p>`},
+{r:A,s:'Thiết lập',t:'Chuyển cán bộ sang tổ khác',k:'chuyen to doi to het thang thang sau',b:`<p>Chuyển tổ <b>chỉ có hiệu lực từ đầu tháng sau</b>. Tháng này và các tháng trước vẫn tính ở tổ cũ: tổ trưởng, tổ phó cũ vẫn duyệt, xếp loại những tháng đó.</p>
+<ol><li>Vào <b>Phân quyền &amp; tổ</b>.</li>
+<li>Trên dòng người cần chuyển, chọn tổ mới, bấm <b>Chuyển</b>.</li>
 <li>Dòng đó hiện "Từ Tháng …: sang …". Muốn bỏ thì bấm <b>Hủy</b>.</li></ol>
-<p>Tổ trưởng chỉ chuyển được người trong tổ mình, sang nhóm khác, không đổi tổ.</p>`},
+<p>Chỉ quản trị viên chuyển tổ. Tổ trưởng xem được danh sách tổ mình ở menu <b>Tổ của tôi</b>.</p>`},
 {r:A,s:'Thiết lập',t:'Thư viện đầu việc mẫu',k:'phu luc 2 3 goi y',b:`<p>Chọn Loại, ghi Vị trí việc làm dạng "Tên tổ · vị trí", ghi Nội dung, bấm <b>Thêm</b>. Cán bộ chỉ thấy gợi ý của tổ mình và mục Chung.</p>`},
 {r:A,s:'Hằng tháng',t:'Giao việc cho cán bộ',k:'giao kpi okr lap hang thang thu hoi',b:`<ol><li><b>Giao việc</b> → <b>+ Giao việc mới ▾</b> → Giao KPI hoặc Giao OKR.</li>
 <li>Ghi Nội dung, Chỉ tiêu, chọn Kỳ. Tích <b>Lặp hằng tháng</b> nếu là việc thường xuyên.</li>
 <li>Chọn người nhận (có Chọn tất cả), bấm <b>Giao việc</b>.</li></ol>
-<p>Tổ phó chỉ chọn được cán bộ trong nhóm, tổ trưởng chọn được cả tổ; mỗi người chỉ thấy việc mình đã giao (quản trị thấy hết).</p>
+<p>Tổ trưởng, tổ phó chọn được người trong tổ mình; mỗi người chỉ thấy việc mình đã giao (quản trị thấy hết).</p>
 <p><b>Thu hồi</b> chỉ xóa việc chưa hoàn thành. Việc lặp được tự giao khi <b>người giao</b> đăng nhập, nên người giao cần vào app ít nhất 1 lần mỗi tháng.</p>`},
-{r:A,s:'Hằng tháng',t:'Nhắc người chưa đăng ký',k:'theo doi nhap lieu sao chep gui nhac zalo',b:`<ol><li>Vào <b>Theo dõi nhập liệu</b>, chọn bộ lọc (ví dụ Chưa đăng ký KPI), nhóm nếu cần.</li>
+{r:A,s:'Hằng tháng',t:'Nhắc người chưa đăng ký',k:'theo doi nhap lieu sao chep gui nhac zalo',b:`<ol><li>Vào <b>Theo dõi nhập liệu</b>, chọn bộ lọc (ví dụ Chưa đăng ký KPI), tổ nếu cần.</li>
 <li>Bấm <b>Chọn người chưa nhập</b>.</li>
-<li><b>Gửi nhắc</b>: hiện thông báo khi cán bộ mở app. Hoặc <b>Sao chép danh sách</b> để dán vào Zalo (đã chia theo nhóm).</li></ol>`},
+<li><b>Gửi nhắc</b>: hiện thông báo khi cán bộ mở app. Hoặc <b>Sao chép danh sách</b> để dán vào Zalo (đã chia theo tổ).</li></ol>`},
 {r:A,s:'Hằng tháng',t:'Duyệt việc báo hoàn thành',k:'cho duyet tra lai he so okr',b:`<div class="tw"><table><tr><th>Loại</th><th>Chọn</th><th>Điểm</th></tr>
 <tr><td>KPI</td><td>Đạt / Vượt; Đảm bảo / Không đảm bảo tiến độ</td><td>Chậm: trừ TB ÷ 3</td></tr>
 <tr><td>KPI phát sinh</td><td>Như KPI</td><td>+1 × TB</td></tr>
@@ -269,22 +269,22 @@ const D=[
 <li>KPI chưa báo tự chuyển Không hoàn thành, trừ 2 × TB. Cán bộ không sửa được tháng đó nữa.</li>
 <li>Lỡ chốt: bấm <b>Mở lại</b>.</li></ul>
 <p><b>Tạm đóng tất cả kỳ tháng</b>: khi chỉ làm tổng kết năm; không ai bị trừ điểm.</p>`},
-{r:A,s:'Báo cáo',t:'Báo cáo tổng hợp đầu và cuối tháng',k:'xuat excel word',b:`<p><b>Tổng hợp đầu tháng</b>: số việc giao và tự đăng ký. <b>Tổng hợp cuối tháng</b>: kết quả, điểm, xếp loại. Chọn Tháng (mặc định tháng hiện tại), Nhóm, Cán bộ rồi <b>Xuất Excel</b> hoặc <b>Xuất Word</b>.</p>
-<p>Tổ phó xuất được cho cả nhóm, tổ trưởng cho cả tổ, quản trị cho toàn đơn vị.</p>`},
-{r:A,s:'Báo cáo',t:'Tổng hợp KPI, OKR cả năm của đơn vị',k:'tong hop ca nam don vi 12 thang diem trung binh xuat excel',b:`<p>Vào <b>Quản lý đơn vị</b> → <b>Tổng hợp cả năm</b>, chọn <b>Năm</b> và nhóm. Bảng gom các tháng cho từng người: số tháng có dữ liệu, KPI hoàn thành, vượt, không hoàn thành, chậm, phát sinh, OKR, <b>điểm trung bình tháng</b>, xếp loại các tháng đã chốt.</p>
+{r:A,s:'Báo cáo',t:'Báo cáo tổng hợp đầu và cuối tháng',k:'xuat excel word',b:`<p><b>Tổng hợp đầu tháng</b>: số việc giao và tự đăng ký. <b>Tổng hợp cuối tháng</b>: kết quả, điểm, xếp loại. Chọn Tháng (mặc định tháng hiện tại), Tổ, Cán bộ rồi <b>Xuất Excel</b> hoặc <b>Xuất Word</b>.</p>
+<p>Tổ trưởng, tổ phó xuất được cho cả tổ, quản trị cho toàn đơn vị.</p>`},
+{r:A,s:'Báo cáo',t:'Tổng hợp KPI, OKR cả năm của đơn vị',k:'tong hop ca nam don vi 12 thang diem trung binh xuat excel',b:`<p>Vào <b>Quản lý đơn vị</b> → <b>Tổng hợp cả năm</b>, chọn <b>Năm</b> và tổ. Bảng gom các tháng cho từng người: số tháng có dữ liệu, KPI hoàn thành, vượt, không hoàn thành, chậm, phát sinh, OKR, <b>điểm trung bình tháng</b>, xếp loại các tháng đã chốt.</p>
 <ul><li>Bấm <b>Xem</b> trên một dòng để mở trang cả năm của người đó; <b>← Về bảng đơn vị</b> để quay lại.</li>
 <li><b>Tải Excel</b>: 2 trang, Cả năm (mỗi người 1 dòng) và Từng tháng (mỗi người, mỗi tháng 1 dòng).</li></ul>
-<p>Quản trị viên thấy cả đơn vị; tổ trưởng thấy cả tổ; tổ phó thấy cả nhóm. Trang chỉ xem, không sửa dữ liệu. Muốn điểm cả năm chính xác thì chốt đủ các tháng.</p>`},
+<p>Quản trị viên thấy cả đơn vị; tổ trưởng, tổ phó thấy cả tổ. Trang chỉ xem, không sửa dữ liệu. Muốn điểm cả năm chính xác thì chốt đủ các tháng.</p>`},
 {r:A,s:'Báo cáo',t:'Mở và khóa kỳ tổng kết năm',k:'tong ket nam he so okr vuot',b:`<p><b>Kỳ & chốt tháng</b> → khung Kỳ tổng kết năm: chọn năm, mức cộng khi vượt, hệ số OKR → <b>Mở kỳ tổng kết năm</b>. Nhập xong bấm <b>Khóa nhập</b>.</p>
 <div class="tw"><table><tr><th>Kết quả</th><th>Điểm</th></tr>
 <tr><td>Mỗi KPI cơ sở</td><td>40 ÷ tổng số KPI cơ sở</td></tr><tr><td>Vượt</td><td>+0,5 lần</td></tr><tr><td>Chậm muộn</td><td>−1/2</td></tr>
 <tr><td>Không hoàn thành</td><td>−2 lần</td></tr><tr><td>KPI phát sinh</td><td>+1 lần</td></tr><tr><td>OKR</td><td>theo hệ số (mặc định ×2)</td></tr></table></div>`},
 {r:A,s:'Báo cáo',t:'In phiếu chấm điểm cả đơn vị',k:'tong ket nam don vi in phieu hang loat',b:`<p><b>Tổng kết năm đơn vị</b>: <b>In phiếu (… người đã nhập)</b> in mỗi người 1 tờ; nút <b>Phiếu</b> trên từng dòng in riêng; <b>Xuất Word</b> ra 1 file .docx; <b>Tải Excel</b> ra bảng điểm.</p>`},
 {r:A,s:'Sự cố',t:'Nút Chốt tháng mờ',b:`<p>Còn việc chờ duyệt. Duyệt hết ở trang Chờ duyệt rồi quay lại.</p>`},
-{r:A,s:'Sự cố',t:'Cán bộ báo xong nhưng tổ phó không thấy để duyệt',b:`<p>Kiểm tra ở <b>Phân quyền &amp; nhóm</b>: cán bộ đó có đúng tổ, nhóm không; nhóm đã có tổ phó chưa. Cán bộ "Chưa có nhóm" chỉ tổ trưởng (cùng tổ) và quản trị duyệt được. Quản trị luôn duyệt được mọi người.</p>`},
-{r:A,s:'Sự cố',t:'Đã chuyển nhóm nhưng tổ phó mới chưa thấy',b:`<p>Bình thường: chuyển nhóm có hiệu lực từ đầu tháng sau. Tháng này người đó vẫn ở nhóm cũ.</p>`},
+{r:A,s:'Sự cố',t:'Cán bộ báo xong nhưng tổ phó không thấy để duyệt',b:`<p>Kiểm tra ở <b>Phân quyền &amp; tổ</b>: cán bộ đó có đúng tổ không. Cán bộ "Chưa có tổ" chỉ quản trị duyệt được. Quản trị luôn duyệt được mọi người.</p>`},
+{r:A,s:'Sự cố',t:'Đã chuyển tổ nhưng tổ trưởng, tổ phó mới chưa thấy',b:`<p>Bình thường: chuyển tổ có hiệu lực từ đầu tháng sau. Tháng này người đó vẫn ở tổ cũ.</p>`},
 {r:A,s:'Sự cố',t:'Việc lặp hằng tháng không tự giao',b:`<p>Người giao việc đó phải đăng nhập ít nhất 1 lần trong tháng để máy tự giao.</p>`},
-{r:A,s:'Sự cố',t:'Nhập Excel báo lỗi nhóm',b:`<p>Tạo nhóm ở Cài đặt trước; tên nhóm trong file phải trùng hoàn toàn.</p>`},
+{r:A,s:'Sự cố',t:'Nhập Excel báo lỗi tổ',b:`<p>Ô Tổ phải chọn từ danh sách trong file mẫu (tải lại <b>Xuất file mẫu</b> nếu dùng file cũ).</p>`},
 {r:A,s:'Sự cố',t:'Bảo mật mật khẩu',k:'sheet',b:`<p class="note warn">Mật khẩu thật của cán bộ được lưu trong Google Sheet dữ liệu. Không chia sẻ Sheet; nhắc cán bộ không dùng lại mật khẩu ĐTHS hay email.</p>`}
 ];
 // Ảnh minh họa: [tên file trong anh/, chú thích, [[x, y, ý nghĩa số], ...]] — x, y tính theo ảnh 800 × 499
@@ -302,17 +302,17 @@ const IM={
 'Nộp Báo cáo tháng':[['cb_baocao','Trang Báo cáo tháng',[[215,159,'Tình trạng báo cáo',1],[447,158,'Lấy lại tự nhận xét tháng trước',1],[592,158,'Nộp báo cáo (mờ khi còn việc chưa duyệt)',1],[33,209,'Xuất Word'],[33,333,'Lý do chưa nộp được']]]],
 'Tổng kết năm và in phiếu chấm điểm':[['cb_tongket','Đầu trang: điểm tự tính, bước 1 chọn vị trí',[[33,338,'Bước 1: chọn vị trí việc làm'],[476,150,'Tổng điểm'],[628,150,'Mức hệ thống đề xuất'],[657,410,'Thêm việc khác']]],['cb_tongket2','Bước 2: tick việc đã làm, chọn kết quả',[[32,170,'Tick việc đã làm'],[522,175,'Chọn kết quả'],[54,210,'Ghi kết quả (không bắt buộc)'],[762,160,'Điểm tự tính']]],['cb_tongket3','Cuối trang: Phụ lục 1, tự nhận mức, in phiếu',[[741,44,'Bỏ tích tiêu chí không đảm bảo'],[33,421,'Tự nhận mức xếp loại'],[542,408,'Xuất Word',1],[672,408,'Xem và in phiếu chấm điểm',1]]]],
 'Quản trị viên làm những việc gì?':[['qt_menu','Menu của quản trị',[[195,103,'Tổng quan đơn vị'],[195,186,'Theo dõi, Chờ duyệt, Giao việc'],[195,312,'Xếp loại và báo cáo'],[195,437,'Thiết lập hệ thống']]]],
-'Đăng nhập quản trị và đổi mật khẩu':[['qt_tongquan','Tổng quan đơn vị',[[20,140,'Thẻ số liệu, bấm để mở'],[20,226,'Việc cần làm ngay'],[20,376,'Tiến độ theo nhóm'],[404,226,'Xếp loại tháng trước']]],['qt_menu2','Cuối menu quản trị',[[195,396,'Trang dữ liệu (Google Sheet)'],[30,474,'Đổi mật khẩu']]]],
-'Cài đặt: nhóm, chức vụ, cách tính điểm, thông tin in':[['qt_caidat','Trang Cài đặt',[[20,112,'Các mục: Nhóm, Chức vụ, Cách tính điểm, Thông tin in'],[665,174,'+ Thêm nhóm'],[697,282,'Sửa lãnh đạo phụ trách'],[270,421,'+ Thêm chức vụ'],[416,458,'Điểm chuẩn, hạn chốt đăng ký']]]],
+'Đăng nhập quản trị và đổi mật khẩu':[['qt_tongquan','Tổng quan đơn vị',[[20,140,'Thẻ số liệu, bấm để mở'],[20,226,'Việc cần làm ngay'],[20,376,'Tiến độ theo tổ'],[404,226,'Xếp loại tháng trước']]],['qt_menu2','Cuối menu quản trị',[[195,396,'Trang dữ liệu (Google Sheet)'],[30,474,'Đổi mật khẩu']]]],
+'Cài đặt: tổ, chức vụ, cách tính điểm, thông tin in':[['qt_caidat','Trang Cài đặt',[[20,112,'Các mục: Tổ, Chức vụ, Cách tính điểm, Thông tin in'],[665,174,'Sửa lãnh đạo phụ trách'],[697,282,'Sửa lãnh đạo phụ trách'],[270,421,'+ Thêm chức vụ'],[416,458,'Điểm chuẩn, hạn chốt đăng ký']]]],
 'Thêm nhiều tài khoản bằng Excel':[['qt_taikhoan','Hai nút đầu trang Tài khoản',[[63,109,'Xuất file mẫu',1],[163,109,'Nhập từ Excel',1]]]],
 'Thêm, sửa, khóa một tài khoản':[['qt_taikhoan','Trang Tài khoản',[[272,109,'+ Thêm tài khoản',1],[621,263,'Sửa · Đặt lại MK · Khóa']]],['qt_themtk','Hộp Thêm tài khoản',[[158,103,'Tên đăng nhập theo ĐTHS'],[400,219,'Tổ: quyết định đầu việc mẫu'],[400,334,'Quyền khác'],[579,407,'Thêm tài khoản',1]]]],
 'Thư viện đầu việc mẫu':[['qt_thuvien','Trang Thư viện đầu việc',[[33,185,'Loại KPI hoặc OKR'],[150,185,'Vị trí việc làm'],[348,185,'Nội dung'],[731,172,'Thêm',1],[256,254,'Lọc thư viện']]]],
-'Giao việc cho cán bộ':[['qt_giaoviec','Trang Giao việc',[[667,85,'+ Giao việc mới ▾'],[588,207,'Lặp hằng tháng'],[693,199,'Dừng lặp',1],[750,199,'Thu hồi',1]]],['qt_giaomoi','Hộp Giao KPI mới: nội dung, chỉ tiêu, kỳ',[[108,94,'Nội dung, chọn đầu việc mẫu'],[108,362,'Chỉ tiêu'],[400,362,'Kỳ'],[112,421,'Lặp hằng tháng'],[514,441,'Giao việc',1]]],['qt_giaomoi2','Kéo xuống: chọn người nhận',[[210,90,'Lọc theo nhóm'],[210,145,'Tìm cán bộ'],[211,183,'Chọn tất cả'],[250,455,'Số người sẽ giao']]]],
-'Nhắc người chưa đăng ký':[['qt_theodoi','Trang Theo dõi nhập liệu',[[210,178,'Bấm để lọc người chưa đăng ký'],[296,319,'Lọc nhóm, tình trạng'],[634,320,'Chọn người chưa nhập'],[32,364,'Tích chọn từng người']]]],
+'Giao việc cho cán bộ':[['qt_giaoviec','Trang Giao việc',[[667,85,'+ Giao việc mới ▾'],[588,207,'Lặp hằng tháng'],[693,199,'Dừng lặp',1],[750,199,'Thu hồi',1]]],['qt_giaomoi','Hộp Giao KPI mới: nội dung, chỉ tiêu, kỳ',[[108,94,'Nội dung, chọn đầu việc mẫu'],[108,362,'Chỉ tiêu'],[400,362,'Kỳ'],[112,421,'Lặp hằng tháng'],[514,441,'Giao việc',1]]],['qt_giaomoi2','Kéo xuống: chọn người nhận',[[210,90,'Lọc theo tổ'],[210,145,'Tìm cán bộ'],[211,183,'Chọn tất cả'],[250,455,'Số người sẽ giao']]]],
+'Nhắc người chưa đăng ký':[['qt_theodoi','Trang Theo dõi nhập liệu',[[210,178,'Bấm để lọc người chưa đăng ký'],[296,319,'Lọc tổ, tình trạng'],[634,320,'Chọn người chưa nhập'],[32,364,'Tích chọn từng người']]]],
 'Duyệt việc báo hoàn thành':[['qt_choduyet','Trang Chờ duyệt',[[260,163,'Lọc theo loại'],[693,150,'Duyệt mục đã chọn',1],[32,229,'Tích để duyệt nhiều'],[551,222,'Mức và tiến độ',1],[628,222,'Duyệt',1],[676,222,'Trả lại',1],[732,222,'Không HT',1]]]],
 'Xếp loại cuối tháng':[['qt_xeploai','Trang Tổng hợp & xếp loại',[[20,150,'Kiểm tra tỷ lệ 25% và 90%'],[314,343,'Hệ thống đề xuất'],[408,343,'Lý do'],[495,400,'Chọn Xếp loại chốt']]]],
 'Chốt tháng':[['qt_ky','Trang Kỳ & chốt tháng',[[596,167,'Tạm đóng tất cả kỳ tháng'],[250,411,'Trạng thái kỳ'],[695,415,'Chốt tháng']]]],
-'Báo cáo tổng hợp đầu và cuối tháng':[['qt_cuoithang','Tổng hợp cuối tháng',[[33,145,'Chọn tháng'],[220,145,'Nhóm'],[408,145,'Cán bộ'],[634,131,'Xuất Excel',1],[717,131,'Xuất Word',1]]]],
+'Báo cáo tổng hợp đầu và cuối tháng':[['qt_cuoithang','Tổng hợp cuối tháng',[[33,145,'Chọn tháng'],[220,145,'Tổ'],[408,145,'Cán bộ'],[634,131,'Xuất Excel',1],[717,131,'Xuất Word',1]]]],
 'Mở và khóa kỳ tổng kết năm':[['qt_ky','Khung Kỳ tổng kết năm',[[33,325,'Năm'],[135,325,'Mức cộng khi vượt'],[300,325,'Hệ số OKR'],[485,312,'Lưu',1],[553,312,'Khóa nhập',1],[624,236,'Trạng thái kỳ năm']]]],
 'In phiếu chấm điểm cả đơn vị':[['qt_tkdv','Trang Tổng kết năm đơn vị',[[53,109,'Tải Excel',1],[130,109,'Xuất Word',1],[252,109,'In phiếu hàng loạt',1],[688,247,'Phiếu riêng từng người'],[688,287,'Người chưa nhập']]]]
 };
